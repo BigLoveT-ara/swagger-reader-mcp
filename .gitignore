@@ -59,3 +59,7 @@ jspm_packages/
 
 # Yarn Integrity file
 .yarn-integrity
+
+# AI Assistant configurations
+.claude/
+.trae/

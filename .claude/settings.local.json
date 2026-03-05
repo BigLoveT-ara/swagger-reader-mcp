@@ -12,7 +12,14 @@
       "Bash(openspec status:*)",
       "Bash(openspec instructions:*)",
       "WebFetch(domain:www.ibm.com)",
-      "Bash(git add:*)"
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git push:*)",
+      "Bash(node:*)",
+      "Bash(timeout 3 npx:*)",
+      "Bash(npm link:*)",
+      "Bash(timeout 2 /d/Software/nodejs/swagger-reader-mcp:*)",
+      "Bash(npm cache:*)"
     ]
   }
 }

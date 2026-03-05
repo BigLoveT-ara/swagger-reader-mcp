@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 // Run with: pnpm tsx src/toolWithSampleServer.ts
 
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
@@ -24,9 +25,11 @@ mcpServer.registerTool(
 );
 
 async function main() {
+  // 使用 stderr 输出启动信息，避免被 stdio transport 占用
+  console.error('MCP server is starting...');
   const transport = new StdioServerTransport();
   await mcpServer.connect(transport);
-  console.log('MCP server is running...');
+  console.error('MCP server is running and ready to accept connections.');
 }
 
 main().catch(error => {
