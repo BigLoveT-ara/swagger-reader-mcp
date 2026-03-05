@@ -1,75 +1,35 @@
-#!/usr/bin/env node
+// Run with: pnpm tsx src/toolWithSampleServer.ts
 
-import { Server } from "@modelcontextprotocol/sdk/server/index.js";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import {
-  CallToolRequestSchema,
-  ListResourcesRequestSchema,
-  ListToolsRequestSchema,
-  ReadResourceRequestSchema,
-} from "@modelcontextprotocol/sdk/types.js";
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import * as z from 'zod/v4';
+import { readSwaggerToolHandler } from './tools/index.js'
 
-// 创建一个服务器实例
-const server = new Server(
+const mcpServer = new McpServer({
+  name: 'swagger-reader-mcp',
+  version: '1.0.0'
+});
+
+// Tool that uses LLM sampling to summarize any text
+mcpServer.registerTool(
+  'read-swagger-doc',
   {
-    name: "swagger-reader-mcp",
-    version: "1.0.0",
+    description: '读取swagger文档的json结构化数据，转换成MD格式文本',
+    inputSchema: {
+      url: z.string().describe('swagger的远端URL'),
+      module: z.string().describe('业务模块名称'),
+    }
   },
-  {
-    capabilities: {
-      resources: {}, // 支持资源能力
-      tools: {},     // 支持工具能力
-    },
-  }
+  readSwaggerToolHandler
 );
 
-// 定义可用的工具列表
-server.setRequestHandler(ListToolsRequestSchema, async () => {
-  return {
-    tools: [
-      {
-        name: "echo",
-        description: "返回输入的消息",
-        inputSchema: {
-          type: "object",
-          properties: {
-            message: {
-              type: "string",
-              description: "要回显的消息",
-            },
-          },
-          required: ["message"],
-        },
-      },
-    ],
-  };
-});
-
-// 处理工具调用
-server.setRequestHandler(CallToolRequestSchema, async (request) => {
-  if (request.params.name === "echo") {
-    const message = request.params.arguments?.message;
-    return {
-      content: [
-        {
-          type: "text",
-          text: `你输入的是: ${message}`,
-        },
-      ],
-    };
-  }
-  throw new Error(`未知工具: ${request.params.name}`);
-});
-
-
-// 启动服务器，使用标准输入/输出作为传输层
 async function main() {
   const transport = new StdioServerTransport();
-  await server.connect(transport);
-  console.error("MCP 服务器已启动，等待客户端连接...");
+  await mcpServer.connect(transport);
+  console.log('MCP server is running...');
 }
 
-main().catch((error) => {
-  console.error("服务器启动失败:", error);
+main().catch(error => {
+  console.error('Server error:', error);
   process.exit(1);
 });
